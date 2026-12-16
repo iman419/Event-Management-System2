@@ -1,14 +1,13 @@
-
 <section id="dashboard">
-    <h1>Dashboard</h1>
-    <p class="text-secondary">A summary of your event activity.</p>
+    <h1>Welcome, <span id="dashboardName"></span>!</h1>
+    <p class="text-secondary">Your account dashboard.</p>
 
     <div class="row g-3 mt-2">
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">Upcoming Events</h2>
-                    <p>Explore events you may want to attend.</p>
+                    <p class="display-6" id="upcomingCount">-</p>
                     <button class="btn btn-outline-primary" data-view="events">
                         Browse Events
                     </button>
@@ -20,7 +19,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">My Registrations</h2>
-                    <p>Review your event registrations.</p>
+                    <p class="display-6" id="registrationCount">-</p>
                     <button class="btn btn-outline-primary" data-view="registrations">
                         View Registrations
                     </button>
@@ -31,17 +30,21 @@
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="h5">My Profile</h2>
-                    <p>View your profile information.</p>
-                    <button class="btn btn-outline-primary" data-view="profile">
-                        Open Profile
+                    <h2 class="h5">My Reviews</h2>
+                    <p class="display-6" id="reviewCount">-</p>
+                    <button class="btn btn-outline-primary" data-view="reviews">
+                        View Reviews
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <p class="small text-secondary mt-3">
-        Dashboard data is illustrative only; no user account is connected.
-    </p>
+    <h2 class="h4 mt-5">Events you are attending</h2>
+    <ul class="list-group" id="dashboardEvents"></ul>
+
+    <div class="alert alert-info mt-4" id="dashboardAdmin" hidden>
+        You are logged in as an administrator.
+        <button class="btn btn-sm btn-primary ms-2" data-view="admin">Open Admin Dashboard</button>
+    </div>
 </section>

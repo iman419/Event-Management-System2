@@ -79,7 +79,7 @@ abstract class BaseDao
     }
 
     /**
-     * Update a row. Returns true when at least one row was changed.
+     * Update a row. Returns true when the row exists, even if no value was changed.
      * @param array<string, mixed> $data
      */
     public function update(int $id, array $data): bool
@@ -120,6 +120,15 @@ abstract class BaseDao
         $statement->execute(['id' => $id]);
 
         return $statement->rowCount() > 0;
+    }
+
+    /**
+     * SQLSTATE 23000: duplicate unique value or invalid foreign key.
+     * Services use it to return a clear message instead of a 500 error.
+     */
+    public static function isConstraintViolation(PDOException $exception): bool
+    {
+        return $exception->getCode() === '23000';
     }
 
     /** @param array<string, mixed> $data

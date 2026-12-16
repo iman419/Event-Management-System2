@@ -115,11 +115,17 @@ INSERT INTO venues (venue_id, name, address, city) VALUES
 INSERT INTO events (event_id, category_id, venue_id, title, description, event_date, created_by) VALUES
 (1, 1, 1, 'Tech & Innovation Meetup', 'A meetup for technology enthusiasts and innovators.', '2026-11-15 17:00:00', 1),
 (2, 2, 2, 'Learning Workshop', 'A workshop focused on practical skills.', '2026-11-20 10:00:00', 1),
-(3, 3, 3, 'Community Gathering', 'An opportunity to connect with the local community.', '2026-11-25 16:00:00', 1);
+(3, 3, 3, 'Community Gathering', 'An opportunity to connect with the local community.', '2026-11-25 16:00:00', 1),
+(4, 2, 2, 'Web Development Study Night', 'Practice HTML, JavaScript and PHP together before the exams.', '2027-01-22 18:00:00', 1),
+(5, 3, 3, 'Independence Day Concert', 'An open community concert in the city centre.', '2027-03-01 17:00:00', 1),
+(6, 1, 1, 'Spring Startup Conference', 'Talks and networking with founders of local startups.', '2027-04-16 09:00:00', 1),
+(7, 1, 1, 'May Hackathon', 'A one-day hackathon for student teams.', '2027-05-01 10:00:00', 1);
 
 INSERT INTO registrations (registration_id, user_id, event_id, status) VALUES
-(1, 2, 1, 'registered'),
-(2, 3, 2, 'registered');
+(1, 2, 1, 'attended'),
+(2, 3, 2, 'attended'),
+(3, 2, 4, 'registered'),
+(4, 3, 5, 'registered');
 
 INSERT INTO reviews (review_id, user_id, event_id, rating, comment) VALUES
 (1, 2, 1, 5, 'A useful and engaging event.'),

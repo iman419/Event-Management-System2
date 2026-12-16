@@ -1,0 +1,47 @@
+<section id="admin-registrations">
+    <h1>Manage Registrations</h1>
+    <p class="text-secondary">Register users for events and manage all registrations.</p>
+
+    <div class="card mt-4">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Add Registration</h2>
+
+            <form id="registrationForm">
+                <div class="mb-3">
+                    <label for="registrationUser" class="form-label">User</label>
+                    <select class="form-select" id="registrationUser" name="user_id" required>
+                        <option value="">Choose user</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="registrationEvent" class="form-label">Event</label>
+                    <select class="form-select" id="registrationEvent" name="event_id" required>
+                        <option value="">Choose event</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="registrationStatus" class="form-label">Status</label>
+                    <select class="form-select" id="registrationStatus" name="status">
+                        <option>registered</option>
+                        <option>cancelled</option>
+                        <option>attended</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Registration</button>
+            </form>
+
+            <hr class="my-4">
+
+            <h2 class="h5 mb-3">Existing Registrations</h2>
+            <div id="adminRegistrationList">
+                <p class="text-secondary">Loading registrations...</p>
+            </div>
+
+            <button type="button" class="btn btn-outline-secondary mt-3"
+                    data-view="admin">Back to Admin</button>
+        </div>
+    </div>
+</section>

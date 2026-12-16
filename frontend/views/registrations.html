@@ -2,8 +2,10 @@
 <section id="registrations">
     <h1>My Registrations</h1>
     <p class="text-secondary">
-        This page will display the events a user has registered for.
+        View and manage the events you have registered for.
     </p>
+
+    <div id="registrationMessage"></div>
 
     <div class="table-responsive mt-4">
         <table class="table table-striped align-middle">
@@ -12,23 +14,21 @@
                     <th>Event</th>
                     <th>Date</th>
                     <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
-            <tbody>
+
+            <tbody id="registrationList">
                 <tr>
-                    <td>Sample Event</td>
-                    <td>To be announced</td>
-                    <td>
-                        <span class="badge text-bg-secondary">Example only</span>
+                    <td colspan="4" class="text-center">
+                        Loading registrations...
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
 
-    <button class="btn btn-primary" data-view="events">Find Events</button>
-
-    <p class="small text-secondary mt-3">
-        No real registrations are stored in this prototype.
-    </p>
+    <button class="btn btn-primary" data-view="events">
+        Find Events
+    </button>
 </section>
