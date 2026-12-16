@@ -50,7 +50,15 @@ class ReviewService
             'comment' => $data['comment'] ?? null
         ];
 
-        return $this->reviewDao->create($reviewData);
+        try {
+            return $this->reviewDao->create($reviewData);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('You have already reviewed this event, or the event does not exist.');
+            }
+
+            throw $e;
+        }
     }
 
     public function updateReview(int $id, array $data): bool
@@ -75,7 +83,15 @@ class ReviewService
             }
         }
 
-        return $this->reviewDao->update($id, $data);
+        try {
+            return $this->reviewDao->update($id, $data);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('The event does not exist or this user has already reviewed it.');
+            }
+
+            throw $e;
+        }
     }
 
     public function deleteReview(int $id): bool

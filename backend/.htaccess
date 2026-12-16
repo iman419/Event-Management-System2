@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Forward Authorization header to PHP.
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Logs and PHP source folders must not be opened directly in the browser.
+RewriteRule ^(config|dao|logs|middleware|routes|services)/ - [F,L]
+
+# Route API requests through index.php.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

@@ -1,0 +1,61 @@
+
+<section id="reviewsPage">
+    <h1 id="reviewsTitle">My Reviews</h1>
+    <p class="text-secondary">
+        Share your experience and manage your event reviews.
+    </p>
+
+    <div id="reviewMessage"></div>
+
+    <div class="card mt-4 mb-4">
+        <div class="card-body">
+            <h2 class="h5" id="reviewFormTitle">Write a Review</h2>
+
+            <form id="reviewForm">
+                <div class="mb-3">
+                    <label for="reviewEvent" class="form-label">Event</label>
+                    <select id="reviewEvent" name="event_id"
+                            class="form-select" required>
+                        <option value="">Choose an event</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="reviewRating" class="form-label">Rating</label>
+                    <select id="reviewRating" name="rating"
+                            class="form-select" required>
+                        <option value="">Choose rating</option>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Very good</option>
+                        <option value="3">3 - Good</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="1">1 - Poor</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="reviewComment" class="form-label">Comment</label>
+                    <textarea id="reviewComment" name="comment"
+                              class="form-control" rows="3"
+                              placeholder="Write your experience..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        id="reviewSubmitButton">
+                    Submit Review
+                </button>
+
+                <button type="button" class="btn btn-secondary"
+                        id="cancelReviewEdit" hidden>
+                    Cancel Edit
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <h2 class="h4 mt-4">Reviews</h2>
+
+    <div id="reviewList">
+        <p class="text-secondary">Loading reviews...</p>
+    </div>
+</section>

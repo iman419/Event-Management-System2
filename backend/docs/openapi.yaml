@@ -1,14 +1,17 @@
 openapi: 3.0.3
 info:
   title: Event Management System API
-  description: REST API for managing events, users, venues, categories, registrations, reviews and public holidays.
-  version: 1.0.0
+  description: >
+    REST API for managing events, users, venues, categories, registrations, reviews and public holidays.
+    Call POST /auth/login, copy the token and paste it into the Authorize window to test protected endpoints.
+  version: 1.1.0
 
 servers:
-  - url: http://localhost:8000
-    description: Local development server
+  - url: http://localhost/Event-Management-System2/backend
+    description: Local development (XAMPP)
 
 tags:
+  - name: Auth
   - name: Users
   - name: Events
   - name: Venues
@@ -18,65 +21,131 @@ tags:
   - name: External API
 
 paths:
-  /users:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user (role is always "user")
+      requestBody:
+        $ref: '#/components/requestBodies/Register'
+      responses:
+        '201':
+          description: Registration successful, returns the JWT token and the user
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and receive a JWT token (valid for 1 hour)
+      requestBody:
+        $ref: '#/components/requestBodies/Login'
+      responses:
+        '200':
+          description: Login successful, returns the JWT token and the user
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the account of the logged-in user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User retrieved
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/:
     get:
       tags: [Users]
-      summary: Get all users
+      summary: Get all users (admin)
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Users retrieved successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       tags: [Users]
-      summary: Create a user
+      summary: Create a user (admin)
+      security:
+        - bearerAuth: []
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/User'
       responses:
         '201':
           description: User created
         '400':
-          description: Invalid input
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /users/{id}:
     get:
       tags: [Users]
-      summary: Get user by ID
+      summary: Get user by ID (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: User retrieved
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: User not found
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Users]
-      summary: Update user
+      summary: Update user (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/UserUpdate'
       responses:
         '200':
           description: User updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: User not found
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Users]
-      summary: Delete user
+      summary: Delete user (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: User deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: User not found
+          $ref: '#/components/responses/NotFound'
 
   /events:
     get:
@@ -85,20 +154,24 @@ paths:
       responses:
         '200':
           description: Events retrieved successfully
+
+  /events/:
     post:
       tags: [Events]
-      summary: Create an event
+      summary: Create an event (admin)
+      security:
+        - bearerAuth: []
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Event'
       responses:
         '201':
           description: Event created
         '400':
-          description: Invalid input
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /events/{id}:
     get:
@@ -109,34 +182,48 @@ paths:
       responses:
         '200':
           description: Event retrieved
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Event not found
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Events]
-      summary: Update event
+      summary: Update event (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Event'
       responses:
         '200':
           description: Event updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Event not found
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Events]
-      summary: Delete event
+      summary: Delete event (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: Event deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Event not found
+          $ref: '#/components/responses/NotFound'
 
   /venues:
     get:
@@ -145,20 +232,24 @@ paths:
       responses:
         '200':
           description: Venues retrieved successfully
+
+  /venues/:
     post:
       tags: [Venues]
-      summary: Create a venue
+      summary: Create a venue (admin)
+      security:
+        - bearerAuth: []
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Venue'
       responses:
         '201':
           description: Venue created
         '400':
-          description: Invalid input
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /venues/{id}:
     get:
@@ -169,34 +260,48 @@ paths:
       responses:
         '200':
           description: Venue retrieved
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Venue not found
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Venues]
-      summary: Update venue
+      summary: Update venue (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Venue'
       responses:
         '200':
           description: Venue updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Venue not found
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Venues]
-      summary: Delete venue
+      summary: Delete venue (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: Venue deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Venue not found
+          $ref: '#/components/responses/NotFound'
 
   /categories:
     get:
@@ -205,20 +310,24 @@ paths:
       responses:
         '200':
           description: Categories retrieved successfully
+
+  /categories/:
     post:
       tags: [Categories]
-      summary: Create a category
+      summary: Create a category (admin)
+      security:
+        - bearerAuth: []
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Category'
       responses:
         '201':
           description: Category created
         '400':
-          description: Invalid input
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /categories/{id}:
     get:
@@ -229,94 +338,132 @@ paths:
       responses:
         '200':
           description: Category retrieved
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Category not found
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Categories]
-      summary: Update category
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+      summary: Update category (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
+      requestBody:
+        $ref: '#/components/requestBodies/Category'
       responses:
         '200':
           description: Category updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Category not found
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Categories]
-      summary: Delete category
+      summary: Delete category (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: Category deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Category not found
+          $ref: '#/components/responses/NotFound'
 
-  /registrations:
+  /registrations/:
     get:
       tags: [Registrations]
-      summary: Get all registrations
+      summary: Get registrations (own, or all for an admin)
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Registrations retrieved successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
     post:
       tags: [Registrations]
-      summary: Create a registration
+      summary: Register for an event (an admin can also send user_id and status)
+      security:
+        - bearerAuth: []
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Registration'
       responses:
         '201':
           description: Registration created
         '400':
-          description: Invalid input
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /registrations/{id}:
     get:
       tags: [Registrations]
-      summary: Get registration by ID
+      summary: Get registration by ID (owner or admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: Registration retrieved
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Registration not found
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Registrations]
-      summary: Update registration
+      summary: Update registration (the owner can only cancel, admin can change everything)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/RegistrationUpdate'
       responses:
         '200':
           description: Registration updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Registration not found
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Registrations]
-      summary: Delete registration
+      summary: Delete registration (admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: Registration deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Registration not found
+          $ref: '#/components/responses/NotFound'
 
   /reviews:
     get:
@@ -325,20 +472,22 @@ paths:
       responses:
         '200':
           description: Reviews retrieved successfully
+
+  /reviews/:
     post:
       tags: [Reviews]
-      summary: Create a review
+      summary: Create a review as the logged-in user
+      security:
+        - bearerAuth: []
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/Review'
       responses:
         '201':
           description: Review created
         '400':
-          description: Invalid input
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /reviews/{id}:
     get:
@@ -349,34 +498,48 @@ paths:
       responses:
         '200':
           description: Review retrieved
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Review not found
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Reviews]
-      summary: Update review
+      summary: Update review (owner or admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        $ref: '#/components/requestBodies/ReviewUpdate'
       responses:
         '200':
           description: Review updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Review not found
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Reviews]
-      summary: Delete review
+      summary: Delete review (owner or admin)
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/id'
       responses:
         '200':
           description: Review deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Review not found
+          $ref: '#/components/responses/NotFound'
 
   /holidays/{year}:
     get:
@@ -396,11 +559,17 @@ paths:
         '200':
           description: Holidays retrieved successfully
         '400':
-          description: Invalid year
+          $ref: '#/components/responses/BadRequest'
         '502':
           description: External API unavailable
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   parameters:
     id:
       name: id
@@ -409,3 +578,191 @@ components:
       description: Entity ID
       schema:
         type: integer
+
+  responses:
+    BadRequest:
+      description: Invalid input
+    Unauthorized:
+      description: Token is missing, invalid or expired, or the password is wrong
+    Forbidden:
+      description: The user does not have permission
+    NotFound:
+      description: Record not found
+
+  requestBodies:
+    Register:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [full_name, email, password]
+            properties:
+              full_name:
+                type: string
+                example: 'New User'
+              email:
+                type: string
+                example: 'new@example.com'
+              password:
+                type: string
+                example: 'password123'
+    Login:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password]
+            properties:
+              email:
+                type: string
+                example: 'admin@example.com'
+              password:
+                type: string
+                example: 'SamplePassword123!'
+    User:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [full_name, email, password]
+            properties:
+              full_name:
+                type: string
+                example: 'New User'
+              email:
+                type: string
+                example: 'new@example.com'
+              password:
+                type: string
+                example: 'password123'
+              role:
+                type: string
+                example: 'user'
+                enum: [user, admin]
+    UserUpdate:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              full_name:
+                type: string
+                example: 'Changed Name'
+              role:
+                type: string
+                example: 'user'
+                enum: [user, admin]
+    Event:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [title, description, category_id, venue_id, event_date]
+            properties:
+              title:
+                type: string
+                example: 'New Event'
+              description:
+                type: string
+                example: 'Event description'
+              category_id:
+                type: integer
+                example: 1
+              venue_id:
+                type: integer
+                example: 1
+              event_date:
+                type: string
+                example: '2027-05-20 18:00:00'
+    Venue:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, address, city]
+            properties:
+              name:
+                type: string
+                example: 'New Venue'
+              address:
+                type: string
+                example: '1 Example Street'
+              city:
+                type: string
+                example: 'Sarajevo'
+    Category:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name]
+            properties:
+              name:
+                type: string
+                example: 'Music'
+              description:
+                type: string
+                example: 'Concerts and festivals.'
+    Registration:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [event_id]
+            properties:
+              event_id:
+                type: integer
+                example: 6
+    RegistrationUpdate:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+                example: 'cancelled'
+                enum: [registered, cancelled, attended]
+    Review:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [event_id, rating]
+            properties:
+              event_id:
+                type: integer
+                example: 3
+              rating:
+                type: integer
+                example: 5
+                minimum: 1
+                maximum: 5
+              comment:
+                type: string
+                example: 'Great event.'
+    ReviewUpdate:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              rating:
+                type: integer
+                example: 4
+                minimum: 1
+                maximum: 5
+              comment:
+                type: string
+                example: 'Good event.'

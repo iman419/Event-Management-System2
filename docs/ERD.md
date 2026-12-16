@@ -1,5 +1,5 @@
 
-# Event Management System — ERD Draft
+# Event Management System — ERD
 
 ## Entities and Relationships
 
@@ -7,6 +7,7 @@
 erDiagram
     USERS ||--o{ REGISTRATIONS : makes
     EVENTS ||--o{ REGISTRATIONS : receives
+    USERS |o--o{ EVENTS : creates
     CATEGORIES ||--o{ EVENTS : classifies
     VENUES ||--o{ EVENTS : hosts
     USERS ||--o{ REVIEWS : writes
@@ -27,6 +28,7 @@ erDiagram
         string title
         string description
         datetime event_date
+        int created_by FK
     }
 
     CATEGORIES {
@@ -66,4 +68,5 @@ erDiagram
 - One event belongs to one category and one venue.
 - Users can register for multiple events.
 - An event can have multiple registrations and reviews.
-- This is a preliminary design for Milestone 1. The schema may be refined before database implementation.
+- A user can have one registration and one review per event (unique keys).
+- The diagram matches `database/event_management.sql`. Columns `created_at` are not shown.

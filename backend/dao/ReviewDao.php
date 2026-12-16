@@ -17,4 +17,16 @@ final class ReviewDao extends BaseDao
         $this->allowedColumns = ['user_id', 'event_id', 'rating', 'comment'];
         parent::__construct($connection);
     }
+
+    /** Reviews with event title and author name. */
+    public function findAll(): array
+    {
+        $sql = 'SELECT r.*, e.title AS event_title, u.full_name AS user_name
+                FROM reviews r
+                JOIN events e ON e.event_id = r.event_id
+                JOIN users u ON u.user_id = r.user_id
+                ORDER BY r.review_id DESC';
+
+        return $this->connection->query($sql)->fetchAll();
+    }
 }

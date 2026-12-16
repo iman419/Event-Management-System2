@@ -50,6 +50,9 @@ final class Database
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
+            // rowCount() after UPDATE returns found rows, not only changed rows.
+            // Without this, saving a form without changes looks like "not found".
+            PDO::MYSQL_ATTR_FOUND_ROWS => true,
         ]);
 
         return self::$connection;

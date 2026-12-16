@@ -1,14 +1,13 @@
-
 <section id="admin">
     <h1>Admin Dashboard</h1>
     <p class="text-secondary">Manage the event management system.</p>
 
     <div class="row g-4 mt-2">
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">Manage Events</h2>
-                    <p>Create and review event listings.</p>
+                    <p>Create, edit and delete events.</p>
                     <button class="btn btn-primary" data-view="admin-events">
                         Manage Events
                     </button>
@@ -16,11 +15,11 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">Manage Categories</h2>
-                    <p>Review the available event categories.</p>
+                    <p>Create, edit and delete event categories.</p>
                     <button class="btn btn-primary" data-view="admin-categories">
                         Manage Categories
                     </button>
@@ -28,20 +27,52 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">Manage Venues</h2>
-                    <p>Review event locations.</p>
+                    <p>Create, edit and delete event locations.</p>
                     <button class="btn btn-primary" data-view="admin-venues">
                         Manage Venues
                     </button>
                 </div>
             </div>
         </div>
-    </div>
 
-    <p class="small text-secondary mt-3">
-        Administrative features are static previews and are not connected to a backend.
-    </p>
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Manage Registrations</h2>
+                    <p>Register users for events and change the status.</p>
+                    <button class="btn btn-primary" data-view="admin-registrations">
+                        Manage Registrations
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Manage Reviews</h2>
+                    <p>Edit or delete reviews of all users.</p>
+                    <button class="btn btn-primary" data-view="reviews">
+                        Manage Reviews
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Manage Users</h2>
+                    <p>Create, edit and delete accounts and roles.</p>
+                    <button class="btn btn-primary" data-view="admin-users">
+                        Manage Users
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>

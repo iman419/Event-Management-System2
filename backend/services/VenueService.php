@@ -73,6 +73,14 @@ class VenueService
             throw new InvalidArgumentException('Invalid venue ID.');
         }
 
-        return $this->venueDao->delete($id);
+        try {
+            return $this->venueDao->delete($id);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('This venue is used by events and cannot be deleted.');
+            }
+
+            throw $e;
+        }
     }
 }

@@ -57,7 +57,17 @@ class EventService
             throw new InvalidArgumentException('Invalid event date.');
         }
 
-        return $this->eventDao->create($eventData);
+        $eventData['event_date'] = date('Y-m-d H:i:s', strtotime($eventData['event_date']));
+
+        try {
+            return $this->eventDao->create($eventData);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('The selected category or venue does not exist.');
+            }
+
+            throw $e;
+        }
     }
 
     public function updateEvent(int $id, array $data): bool
@@ -86,11 +96,23 @@ class EventService
             }
         }
 
-        if (isset($data['event_date']) && strtotime($data['event_date']) === false) {
-            throw new InvalidArgumentException('Invalid event date.');
+        if (isset($data['event_date'])) {
+            if (strtotime($data['event_date']) === false) {
+                throw new InvalidArgumentException('Invalid event date.');
+            }
+
+            $data['event_date'] = date('Y-m-d H:i:s', strtotime($data['event_date']));
         }
 
-        return $this->eventDao->update($id, $data);
+        try {
+            return $this->eventDao->update($id, $data);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('The selected category or venue does not exist.');
+            }
+
+            throw $e;
+        }
     }
 
     public function deleteEvent(int $id): bool

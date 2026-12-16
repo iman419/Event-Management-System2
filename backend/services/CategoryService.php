@@ -42,7 +42,15 @@ class CategoryService
             throw new InvalidArgumentException('Category name cannot be empty.');
         }
 
-        return $this->categoryDao->create($categoryData);
+        try {
+            return $this->categoryDao->create($categoryData);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('A category with this name already exists.');
+            }
+
+            throw $e;
+        }
     }
 
     public function updateCategory(int $id, array $data): bool
@@ -59,7 +67,15 @@ class CategoryService
             }
         }
 
-        return $this->categoryDao->update($id, $data);
+        try {
+            return $this->categoryDao->update($id, $data);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('A category with this name already exists.');
+            }
+
+            throw $e;
+        }
     }
 
     public function deleteCategory(int $id): bool
@@ -68,6 +84,14 @@ class CategoryService
             throw new InvalidArgumentException('Invalid category ID.');
         }
 
-        return $this->categoryDao->delete($id);
+        try {
+            return $this->categoryDao->delete($id);
+        } catch (PDOException $e) {
+            if (BaseDao::isConstraintViolation($e)) {
+                throw new InvalidArgumentException('This category is used by events and cannot be deleted.');
+            }
+
+            throw $e;
+        }
     }
 }
