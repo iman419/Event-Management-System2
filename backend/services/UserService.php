@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../dao/UserDao.php';
+require_once __DIR__ . '/Validator.php';
 
 class UserService
 {
@@ -48,25 +49,9 @@ class UserService
             throw new InvalidArgumentException('Invalid user role.');
         }
 
-        $fullName = trim($data['full_name'] ?? $data['name'] ?? '');
-        $email = trim($data['email'] ?? '');
-        $password = $data['password'] ?? '';
-
-        if ($fullName === '' || $email === '' || $password === '') {
-            throw new InvalidArgumentException(
-                'Full name, email and password are required.'
-            );
-        }
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('Invalid email address.');
-        }
-
-        if (strlen($password) < 8) {
-            throw new InvalidArgumentException(
-                'Password must be at least 8 characters long.'
-            );
-        }
+        $fullName = Validator::text($data['full_name'] ?? $data['name'] ?? '', 'Full name', 120);
+        $email = Validator::email($data['email'] ?? '');
+        $password = Validator::password($data['password'] ?? '');
 
         if ($this->userDao->findByEmail($email) !== null) {
             throw new InvalidArgumentException('An account with this email already exists.');
@@ -131,11 +116,7 @@ class UserService
         }
 
         if (isset($data['email'])) {
-            $data['email'] = trim($data['email']);
-
-            if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-                throw new InvalidArgumentException('Invalid email address.');
-            }
+            $data['email'] = Validator::email($data['email']);
 
             $existing = $this->userDao->findByEmail($data['email']);
 
@@ -145,22 +126,12 @@ class UserService
         }
 
         if (isset($data['full_name'])) {
-            $data['full_name'] = trim($data['full_name']);
-
-            if ($data['full_name'] === '') {
-                throw new InvalidArgumentException('Full name cannot be empty.');
-            }
+            $data['full_name'] = Validator::text($data['full_name'], 'Full name', 120);
         }
 
         // Hash a new password before updating the database.
         if (isset($data['password'])) {
-            if (strlen($data['password']) < 8) {
-                throw new InvalidArgumentException(
-                    'Password must be at least 8 characters long.'
-                );
-            }
-
-            $passwordHash = password_hash($data['password'], PASSWORD_DEFAULT);
+            $passwordHash = password_hash(Validator::password($data['password']), PASSWORD_DEFAULT);
 
             if ($passwordHash === false) {
                 throw new RuntimeException('Password hashing failed.');

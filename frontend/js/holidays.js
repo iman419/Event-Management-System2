@@ -1,5 +1,5 @@
-// Public holidays page. The data comes from the external API Nager.Date
-// through our backend endpoint GET /holidays/{year}.
+// Public holidays page. HolidayService gets the data from our backend
+// endpoint GET /holidays/{year}, which calls the external API Nager.Date.
 document.addEventListener("DOMContentLoaded", () => {
     async function loadHolidays(year) {
         const list = document.querySelector("#holidayList");
@@ -10,8 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const [holidays, events] = await Promise.all([
-                Api.request(`/holidays/${year}`),
-                Api.request("/events")
+                HolidayService.getByYear(year),
+                EventService.getAll()
             ]);
 
             list.innerHTML = `

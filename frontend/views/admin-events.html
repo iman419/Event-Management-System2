@@ -11,13 +11,14 @@
                 <div class="mb-3">
                     <label for="eventTitle" class="form-label">Event Title</label>
                     <input type="text" class="form-control" id="eventTitle"
-                           name="title" required>
+                           name="title" maxlength="180" required>
                 </div>
 
                 <div class="mb-3">
                     <label for="eventDescription" class="form-label">Description</label>
                     <textarea class="form-control" id="eventDescription"
-                              name="description" rows="3" required></textarea>
+                              name="description" rows="3"
+                              maxlength="2000" required></textarea>
                 </div>
 
                 <div class="mb-3">

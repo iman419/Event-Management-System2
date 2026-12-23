@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../dao/EventDao.php';
+require_once __DIR__ . '/Validator.php';
 
 class EventService
 {
@@ -44,20 +45,15 @@ class EventService
         $eventData = [
             'category_id' => (int)$data['category_id'],
             'venue_id' => (int)$data['venue_id'],
-            'title' => trim($data['title']),
-            'description' => trim($data['description']),
-            'event_date' => $data['event_date']
+            'title' => Validator::text($data['title'], 'Title', 180),
+            'description' => Validator::text($data['description'], 'Description', 2000),
+            // A new event cannot be created in the past.
+            'event_date' => Validator::dateTime($data['event_date'], 'event date', true)
         ];
 
         if (isset($data['created_by'])) {
             $eventData['created_by'] = (int)$data['created_by'];
         }
-
-        if (strtotime($eventData['event_date']) === false) {
-            throw new InvalidArgumentException('Invalid event date.');
-        }
-
-        $eventData['event_date'] = date('Y-m-d H:i:s', strtotime($eventData['event_date']));
 
         try {
             return $this->eventDao->create($eventData);
@@ -76,14 +72,12 @@ class EventService
             throw new InvalidArgumentException('Invalid event ID.');
         }
 
-        foreach (['title', 'description'] as $field) {
-            if (isset($data[$field])) {
-                $data[$field] = trim($data[$field]);
+        if (isset($data['title'])) {
+            $data['title'] = Validator::text($data['title'], 'Title', 180);
+        }
 
-                if ($data[$field] === '') {
-                    throw new InvalidArgumentException("$field cannot be empty.");
-                }
-            }
+        if (isset($data['description'])) {
+            $data['description'] = Validator::text($data['description'], 'Description', 2000);
         }
 
         foreach (['category_id', 'venue_id', 'created_by'] as $field) {
@@ -96,12 +90,9 @@ class EventService
             }
         }
 
+        // Past dates are allowed here, so that an admin can still edit a past event.
         if (isset($data['event_date'])) {
-            if (strtotime($data['event_date']) === false) {
-                throw new InvalidArgumentException('Invalid event date.');
-            }
-
-            $data['event_date'] = date('Y-m-d H:i:s', strtotime($data['event_date']));
+            $data['event_date'] = Validator::dateTime($data['event_date'], 'event date');
         }
 
         try {
@@ -123,4 +114,4 @@ class EventService
 
         return $this->eventDao->delete($id);
     }
-}
+}

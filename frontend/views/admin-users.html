@@ -10,19 +10,19 @@
                 <div class="mb-3">
                     <label for="userName" class="form-label">Full Name</label>
                     <input type="text" class="form-control" id="userName"
-                           name="full_name" required>
+                           name="full_name" maxlength="120" required>
                 </div>
 
                 <div class="mb-3">
                     <label for="userEmail" class="form-label">Email address</label>
                     <input type="email" class="form-control" id="userEmail"
-                           name="email" required>
+                           name="email" maxlength="190" required>
                 </div>
 
                 <div class="mb-3">
                     <label for="userPassword" class="form-label">Password</label>
                     <input type="password" class="form-control" id="userPassword"
-                           name="password" minlength="8" autocomplete="new-password" required>
+                           name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
                     <div class="form-text" id="userPasswordHelp" hidden>
                         Leave empty to keep the current password.
                     </div>

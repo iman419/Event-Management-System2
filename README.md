@@ -1,5 +1,11 @@
 # Event Management System
 
+## Live Demo
+
+**[https://eventhub-iman.infinityfree.io](https://eventhub-iman.infinityfree.io)**
+
+Use the test accounts below to sign in.
+
 ## Project Description
 
 Event Management System (EventHub) is a single-page web application for discovering events and managing event registrations. Visitors can browse events, categories and public holidays. Registered users can sign up for events and write reviews. Administrators manage all data in the system.
@@ -16,7 +22,7 @@ Event Management System (EventHub) is a single-page web application for discover
 
 ### Test Accounts
 
-The sample data contains one account for each role. They are for local testing only.
+The sample data contains one account for each role. They work locally and on the live demo.
 
 | Role | Email | Password |
 |---|---|---|
@@ -71,7 +77,10 @@ The call has a timeout of 5 seconds. If the API is unavailable, the failure is w
 
 ## API Documentation
 
-Swagger UI: [http://localhost/Event-Management-System2/backend/docs/swagger.html](http://localhost/Event-Management-System2/backend/docs/swagger.html)
+- Swagger UI (deployed): [https://eventhub-iman.infinityfree.io/backend/docs/swagger.html](https://eventhub-iman.infinityfree.io/backend/docs/swagger.html)
+- Swagger UI (local): [http://localhost/Event-Management-System2/backend/docs/swagger.html](http://localhost/Event-Management-System2/backend/docs/swagger.html)
+
+In Swagger UI, choose the server (deployed or local) in the **Servers** list.
 
 To test protected endpoints, call `POST /auth/login`, copy the token and paste it into the **Authorize** window.
 
@@ -94,7 +103,7 @@ To test protected endpoints, call `POST /auth/login`, copy the token and paste i
 
 ## Project Structure
 
-- `frontend/`: `views/` (HTML pages), `js/` (application scripts), `css/`
+- `frontend/`: `views/` (HTML pages), `services/` (the only files that send requests to the backend), `js/` (page scripts), `css/`
 - `backend/`: `routes/`, `services/`, `dao/`, `middleware/`, `config/`, `logs/`, `docs/` (OpenAPI and Swagger)
 - `database/`: SQL schema and sample data
 - `docs/`: ERD and AI usage log
@@ -102,4 +111,17 @@ To test protected endpoints, call `POST /auth/login`, copy the token and paste i
 
 ## Deployment
 
-The application is not deployed yet. The live link will be added in Milestone 5.
+The application runs on free [InfinityFree](https://www.infinityfree.com) hosting (Apache, PHP 8, MySQL).
+
+- **Live link:** [https://eventhub-iman.infinityfree.io](https://eventhub-iman.infinityfree.io)
+- **Database:** MySQL database on the hosting server, created with `database/event_management.sql` (without the `CREATE DATABASE` and `USE` lines, because the hosting creates the database itself).
+- **External API:** the Holidays page calls Nager.Date from the hosted backend.
+
+Steps that were used:
+
+1. Create a hosting account and a MySQL database in the InfinityFree control panel.
+2. Import the tables and sample data in phpMyAdmin.
+3. Upload `backend/`, `frontend/`, `vendor/`, `.htaccess` and `.env` to the `htdocs` folder with FileZilla (FTP).
+4. Set the hosting database credentials in `backend/config/config.php` on the server.
+
+The root `.htaccess` opens the application from the main address and blocks `.env`, `vendor/`, `database/` and `docs/`. The backend `.htaccess` blocks `config/`, `logs/` and the PHP source folders.

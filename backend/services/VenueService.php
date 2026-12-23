@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../dao/VenueDao.php';
+require_once __DIR__ . '/Validator.php';
 
 class VenueService
 {
@@ -29,21 +30,11 @@ class VenueService
 
     public function createVenue(array $data): int
     {
-        if (empty($data['name']) || empty($data['address']) || empty($data['city'])) {
-            throw new InvalidArgumentException('Name, address and city are required.');
-        }
-
         $venueData = [
-            'name' => trim($data['name']),
-            'address' => trim($data['address']),
-            'city' => trim($data['city'])
+            'name' => Validator::text($data['name'] ?? '', 'Venue name', 150),
+            'address' => Validator::text($data['address'] ?? '', 'Address', 255),
+            'city' => Validator::text($data['city'] ?? '', 'City', 100)
         ];
-
-        foreach ($venueData as $value) {
-            if ($value === '') {
-                throw new InvalidArgumentException('Venue fields cannot be empty.');
-            }
-        }
 
         return $this->venueDao->create($venueData);
     }
@@ -54,13 +45,12 @@ class VenueService
             throw new InvalidArgumentException('Invalid venue ID.');
         }
 
-        foreach (['name', 'address', 'city'] as $field) {
-            if (isset($data[$field])) {
-                $data[$field] = trim($data[$field]);
+        // Field => [name in the error message, maximum length]
+        $rules = ['name' => ['Venue name', 150], 'address' => ['Address', 255], 'city' => ['City', 100]];
 
-                if ($data[$field] === '') {
-                    throw new InvalidArgumentException("$field cannot be empty.");
-                }
+        foreach ($rules as $field => [$label, $maxLength]) {
+            if (isset($data[$field])) {
+                $data[$field] = Validator::text($data[$field], $label, $maxLength);
             }
         }
 
@@ -83,4 +73,4 @@ class VenueService
             throw $e;
         }
     }
-}
+}
