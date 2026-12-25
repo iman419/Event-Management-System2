@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../dao/ReviewDao.php';
+require_once __DIR__ . '/Validator.php';
 
 class ReviewService
 {
@@ -37,17 +38,11 @@ class ReviewService
             throw new InvalidArgumentException('Invalid user or event ID.');
         }
 
-        $rating = (int)$data['rating'];
-
-        if ($rating < 1 || $rating > 5) {
-            throw new InvalidArgumentException('Rating must be between 1 and 5.');
-        }
-
         $reviewData = [
             'user_id' => (int)$data['user_id'],
             'event_id' => (int)$data['event_id'],
-            'rating' => $rating,
-            'comment' => $data['comment'] ?? null
+            'rating' => Validator::integerInRange($data['rating'], 'Rating', 1, 5),
+            'comment' => Validator::optionalText($data['comment'] ?? '', 'Comment', 1000)
         ];
 
         try {
@@ -76,11 +71,11 @@ class ReviewService
         }
 
         if (isset($data['rating'])) {
-            $data['rating'] = (int)$data['rating'];
+            $data['rating'] = Validator::integerInRange($data['rating'], 'Rating', 1, 5);
+        }
 
-            if ($data['rating'] < 1 || $data['rating'] > 5) {
-                throw new InvalidArgumentException('Rating must be between 1 and 5.');
-            }
+        if (array_key_exists('comment', $data)) {
+            $data['comment'] = Validator::optionalText($data['comment'], 'Comment', 1000);
         }
 
         try {
@@ -102,4 +97,4 @@ class ReviewService
 
         return $this->reviewDao->delete($id);
     }
-}
+}

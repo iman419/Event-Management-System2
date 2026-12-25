@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-            const event = await Api.request(`/events/${Number(eventId)}`);
+            const event = await EventService.getById(eventId);
 
             container.innerHTML = `
                 <span class="badge text-bg-primary">${escapeHTML(event.category_name)}</span>
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const [date] = event.event_date.split(" ");
 
         try {
-            const holidays = await Api.request(`/holidays/${date.slice(0, 4)}`);
+            const holidays = await HolidayService.getByYear(date.slice(0, 4));
             const holiday = holidays.find(item => item.date === date);
             const notice = document.querySelector("#holidayNotice");
 
@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const userId = Number(Api.getUser().user_id);
-            const registrations = await Api.request("/registrations/");
+            const registrations = await RegistrationService.getAll();
 
             const registration = registrations.find(item =>
                 Number(item.user_id) === userId &&
@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const container = document.querySelector("#eventReviews");
 
         try {
-            const reviews = (await Api.request("/reviews")).filter(review =>
+            const reviews = (await ReviewService.getAll()).filter(review =>
                 Number(review.event_id) === Number(event.event_id)
             );
 

@@ -4,8 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadOptions() {
         const [users, events] = await Promise.all([
-            Api.request("/users/"),
-            Api.request("/events")
+            UserService.getAll(),
+            EventService.getAll()
         ]);
 
         const userSelect = document.querySelector("#registrationUser");
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadAllRegistrations() {
-        const registrations = await Api.request("/registrations/");
+        const registrations = await RegistrationService.getAll();
         const container = document.querySelector("#adminRegistrationList");
 
         if (!container) return;
@@ -97,13 +97,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const form = event.target;
 
         runAction(async () => {
-            await Api.request("/registrations/", {
-                method: "POST",
-                body: JSON.stringify({
-                    user_id: Number(form.elements.user_id.value),
-                    event_id: Number(form.elements.event_id.value),
-                    status: form.elements.status.value
-                })
+            await RegistrationService.create({
+                user_id: Number(form.elements.user_id.value),
+                event_id: Number(form.elements.event_id.value),
+                status: form.elements.status.value
             });
 
             form.reset();
@@ -116,10 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!select) return;
 
-        runAction(() => Api.request(`/registrations/${select.dataset.registrationStatus}`, {
-            method: "PUT",
-            body: JSON.stringify({ status: select.value })
-        }), "Registration status updated.");
+        runAction(() => RegistrationService.update(select.dataset.registrationStatus, { status: select.value }), "Registration status updated.");
     });
 
     document.addEventListener("click", event => {
@@ -127,9 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!button || !confirm("Delete this registration?")) return;
 
-        runAction(() => Api.request(`/registrations/${button.dataset.deleteRegistration}`, {
-            method: "DELETE"
-        }), "Registration deleted successfully.");
+        runAction(() => RegistrationService.remove(button.dataset.deleteRegistration), "Registration deleted successfully.");
     });
 
     document.addEventListener("viewLoaded", event => {

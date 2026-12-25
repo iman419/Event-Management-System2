@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../dao/CategoryDao.php';
+require_once __DIR__ . '/Validator.php';
 
 class CategoryService
 {
@@ -29,18 +30,10 @@ class CategoryService
 
     public function createCategory(array $data): int
     {
-        if (empty($data['name'])) {
-            throw new InvalidArgumentException('Category name is required.');
-        }
-
         $categoryData = [
-            'name' => trim($data['name']),
-            'description' => $data['description'] ?? null
+            'name' => Validator::text($data['name'] ?? '', 'Category name', 100),
+            'description' => Validator::optionalText($data['description'] ?? '', 'Description', 1000)
         ];
-
-        if ($categoryData['name'] === '') {
-            throw new InvalidArgumentException('Category name cannot be empty.');
-        }
 
         try {
             return $this->categoryDao->create($categoryData);
@@ -60,11 +53,11 @@ class CategoryService
         }
 
         if (isset($data['name'])) {
-            $data['name'] = trim($data['name']);
+            $data['name'] = Validator::text($data['name'], 'Category name', 100);
+        }
 
-            if ($data['name'] === '') {
-                throw new InvalidArgumentException('Category name cannot be empty.');
-            }
+        if (array_key_exists('description', $data)) {
+            $data['description'] = Validator::optionalText($data['description'], 'Description', 1000);
         }
 
         try {
@@ -94,4 +87,4 @@ class CategoryService
             throw $e;
         }
     }
-}
+}

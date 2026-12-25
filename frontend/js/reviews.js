@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!container) return;
 
         try {
-            const reviews = await Api.request("/reviews");
+            const reviews = await ReviewService.getAll();
             const user = Api.getUser();
             const isAdmin = Api.isAdmin();
 
@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!select) return;
 
         try {
-            const events = await Api.request("/events");
+            const events = await EventService.getAll();
 
             select.innerHTML = `
                 <option value="">Choose an event</option>
@@ -162,20 +162,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             if (editingReviewId) {
-                await Api.request(`/reviews/${editingReviewId}`, {
-                    method: "PUT",
-                    body: JSON.stringify({
-                        rating: data.rating,
-                        comment: data.comment
-                    })
+                await ReviewService.update(editingReviewId, {
+                    rating: data.rating,
+                    comment: data.comment
                 });
 
                 showReviewMessage("Review updated successfully.");
             } else {
-                await Api.request("/reviews/", {
-                    method: "POST",
-                    body: JSON.stringify(data)
-                });
+                await ReviewService.create(data);
 
                 showReviewMessage("Review created successfully.");
             }
@@ -195,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (editButton) {
             try {
                 const id = editButton.dataset.editReview;
-                const review = await Api.request(`/reviews/${id}`);
+                const review = await ReviewService.getById(id);
 
                 const form = document.querySelector("#reviewForm");
 
@@ -229,9 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             try {
-                await Api.request(`/reviews/${id}`, {
-                    method: "DELETE"
-                });
+                await ReviewService.remove(id);
 
                 showReviewMessage("Review deleted successfully.");
                 await loadReviews();

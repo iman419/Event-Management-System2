@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
         navigate("login");
     }
 
-    // Api.request() received 401: the token is missing, invalid or expired.
+    // The API returned 401: the token is missing, invalid or expired.
     document.addEventListener("sessionExpired", () => {
         renderNavigation();
         pendingMessage = {
@@ -253,10 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 try {
                     // LOGIN
                     if (form.id === "loginForm") {
-                        const result = await Api.request("/auth/login", {
-                            method: "POST",
-                            body: JSON.stringify(formData)
-                        });
+                        const result = await AuthService.login(formData.email, formData.password);
 
                         saveSession(result);
                         navigate("dashboard");
@@ -265,14 +262,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     // REGISTER
                     if (form.id === "registerForm") {
-                        const result = await Api.request("/auth/register", {
-                            method: "POST",
-                            body: JSON.stringify({
-                                full_name: formData.name,
-                                email: formData.email,
-                                password: formData.password
-                            })
-                        });
+                        const result = await AuthService.register(
+                            formData.name,
+                            formData.email,
+                            formData.password
+                        );
 
                         saveSession(result);
                         navigate("dashboard");
@@ -281,18 +275,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     // CREATE OR UPDATE CATEGORY
                     if (form.id === "categoryForm") {
-                        await Api.request(
-                            editingId
-                                ? `/categories/${editingId}`
-                                : "/categories/",
-                            {
-                                method: editingId ? "PUT" : "POST",
-                                body: JSON.stringify({
-                                    name: formData.name,
-                                    description: formData.description || ""
-                                })
-                            }
-                        );
+                        const data = {
+                            name: formData.name,
+                            description: formData.description || ""
+                        };
+
+                        await (editingId
+                            ? CategoryService.update(editingId, data)
+                            : CategoryService.create(data));
 
                         editingId = null;
                         form.reset();
@@ -306,19 +296,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     // CREATE OR UPDATE VENUE
                     if (form.id === "venueForm") {
-                        await Api.request(
-                            editingId
-                                ? `/venues/${editingId}`
-                                : "/venues/",
-                            {
-                                method: editingId ? "PUT" : "POST",
-                                body: JSON.stringify({
-                                    name: formData.name,
-                                    address: formData.address,
-                                    city: formData.city
-                                })
-                            }
-                        );
+                        const data = {
+                            name: formData.name,
+                            address: formData.address,
+                            city: formData.city
+                        };
+
+                        await (editingId
+                            ? VenueService.update(editingId, data)
+                            : VenueService.create(data));
 
                         editingId = null;
                         form.reset();
@@ -332,26 +318,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     // CREATE OR UPDATE EVENT
                     if (form.id === "eventForm") {
-                        await Api.request(
-                            editingId
-                                ? `/events/${editingId}`
-                                : "/events/",
-                            {
-                                method: editingId ? "PUT" : "POST",
-                                body: JSON.stringify({
-                                    title: formData.title,
-                                    description: formData.description,
-                                    category_id: Number(formData.category_id),
-                                    venue_id: Number(formData.venue_id),
-                                    event_date: formData.event_date.replace("T", " ")
-                                })
-                            }
-                        );
+                        const data = {
+                            title: formData.title,
+                            description: formData.description,
+                            category_id: Number(formData.category_id),
+                            venue_id: Number(formData.venue_id),
+                            event_date: formData.event_date.replace("T", " ")
+                        };
+
+                        await (editingId
+                            ? EventService.update(editingId, data)
+                            : EventService.create(data));
 
                         editingId = null;
                         form.reset();
 
                         resetSubmitButton(form, "Save Event");
+                        setEventDateMin(true);
                         await loadEvents();
 
                         showMessage(form, "Event saved successfully.");
@@ -362,6 +345,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
         });
+    }
+
+    // A new event must be in the future (the backend checks this too).
+    function setEventDateMin(futureOnly) {
+        const input = document.querySelector("#eventDate");
+
+        if (input) {
+            input.min = futureOnly ? localDateTimeNow() : "";
+        }
     }
 
     function resetSubmitButton(form, label) {
@@ -394,6 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (viewId === "admin-events") {
+            setEventDateMin(true);
             await loadCategoryOptions();
             await loadVenueOptions();
             await loadEvents();
@@ -415,7 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // The API returns all registrations to an admin, and only their own to a user.
     // Personal pages always show only the registrations of the logged-in person.
     async function getMyRegistrations() {
-        const registrations = await Api.request("/registrations/");
+        const registrations = await RegistrationService.getAll();
         const userId = Number(Api.getUser().user_id);
 
         return registrations.filter(item => Number(item.user_id) === userId);
@@ -449,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadUpcomingEvents() {
-        const events = await Api.request("/events");
+        const events = await EventService.getAll();
         const container = document.querySelector("#upcomingEvents");
 
         if (!container) return;
@@ -466,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const [registrations, reviews] = await Promise.all([
             getMyRegistrations(),
-            Api.request("/reviews")
+            ReviewService.getAll()
         ]);
 
         const upcoming = registrations.filter(item =>
@@ -504,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadProfile() {
-        const user = await Api.request("/auth/me");
+        const user = await AuthService.getMe();
 
         if (!document.querySelector("#profileName")) return;
 
@@ -573,7 +566,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadCategories() {
-        const categories = await Api.request("/categories");
+        const categories = await CategoryService.getAll();
         const container = document.querySelector("#categoryList");
 
         if (!container) return;
@@ -620,7 +613,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadVenues() {
-        const venues = await Api.request("/venues");
+        const venues = await VenueService.getAll();
         const container = document.querySelector("#venueList");
 
         if (!container) return;
@@ -669,7 +662,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadCategoryOptions() {
-        const categories = await Api.request("/categories");
+        const categories = await CategoryService.getAll();
         const select = document.querySelector("#eventCategory");
 
         if (!select) return;
@@ -688,7 +681,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadVenueOptions() {
-        const venues = await Api.request("/venues");
+        const venues = await VenueService.getAll();
         const select = document.querySelector("#eventVenue");
 
         if (!select) return;
@@ -707,7 +700,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadEvents() {
-        const events = await Api.request("/events");
+        const events = await EventService.getAll();
         const container = document.querySelector("#eventList");
 
         if (!container) return;
@@ -756,8 +749,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // With a category ID (#events/2) only events from that category are shown.
     async function loadPublicEvents(categoryId) {
         const [events, categories] = await Promise.all([
-            Api.request("/events"),
-            Api.request("/categories")
+            EventService.getAll(),
+            CategoryService.getAll()
         ]);
 
         const container = document.querySelector("#publicEvents");
@@ -787,7 +780,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadPublicCategories() {
-        const categories = await Api.request("/categories");
+        const categories = await CategoryService.getAll();
         const container = document.querySelector("#publicCategories");
 
         if (!container) return;
@@ -826,12 +819,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             if (button.dataset.registerEvent) {
-                await Api.request("/registrations/", {
-                    method: "POST",
-                    body: JSON.stringify({
-                        event_id: Number(button.dataset.registerEvent)
-                    })
-                });
+                await RegistrationService.registerForEvent(button.dataset.registerEvent);
 
                 pendingMessage = {
                     text: "You have successfully registered for this event.",
@@ -846,13 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                await Api.request(
-                    `/registrations/${button.dataset.cancelRegistration}`,
-                    {
-                        method: "PUT",
-                        body: JSON.stringify({ status: "cancelled" })
-                    }
-                );
+                await RegistrationService.cancel(button.dataset.cancelRegistration);
 
                 await loadRegistrations();
                 return;
@@ -861,10 +843,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (button.dataset.deleteCategory) {
                 if (!confirm("Delete this category?")) return;
 
-                await Api.request(
-                    `/categories/${button.dataset.deleteCategory}`,
-                    { method: "DELETE" }
-                );
+                await CategoryService.remove(button.dataset.deleteCategory);
 
                 await loadCategories();
             }
@@ -872,10 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (button.dataset.deleteVenue) {
                 if (!confirm("Delete this venue?")) return;
 
-                await Api.request(
-                    `/venues/${button.dataset.deleteVenue}`,
-                    { method: "DELETE" }
-                );
+                await VenueService.remove(button.dataset.deleteVenue);
 
                 await loadVenues();
             }
@@ -883,17 +859,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (button.dataset.deleteEvent) {
                 if (!confirm("Delete this event?")) return;
 
-                await Api.request(
-                    `/events/${button.dataset.deleteEvent}`,
-                    { method: "DELETE" }
-                );
+                await EventService.remove(button.dataset.deleteEvent);
 
                 await loadEvents();
             }
 
             if (button.dataset.editCategory) {
                 const id = Number(button.dataset.editCategory);
-                const item = await Api.request(`/categories/${id}`);
+                const item = await CategoryService.getById(id);
                 const form = document.querySelector("#categoryForm");
 
                 form.elements.name.value = item.name;
@@ -908,7 +881,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (button.dataset.editVenue) {
                 const id = Number(button.dataset.editVenue);
-                const item = await Api.request(`/venues/${id}`);
+                const item = await VenueService.getById(id);
                 const form = document.querySelector("#venueForm");
 
                 form.elements.name.value = item.name;
@@ -924,7 +897,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (button.dataset.editEvent) {
                 const id = Number(button.dataset.editEvent);
-                const item = await Api.request(`/events/${id}`);
+                const item = await EventService.getById(id);
                 const form = document.querySelector("#eventForm");
 
                 form.elements.title.value = item.title;
@@ -939,6 +912,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 editingId = id;
 
+                // An existing event may already be in the past, so allow its date.
+                setEventDateMin(false);
                 resetSubmitButton(form, "Update Event");
 
                 form.scrollIntoView({ behavior: "smooth" });

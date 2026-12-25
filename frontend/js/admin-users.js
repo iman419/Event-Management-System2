@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!container) return;
 
         try {
-            const users = await Api.request("/users/");
+            const users = await UserService.getAll();
             const currentUserId = Number(Api.getUser().user_id);
 
             container.innerHTML = `
@@ -78,10 +78,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-            await Api.request(editingUserId ? `/users/${editingUserId}` : "/users/", {
-                method: editingUserId ? "PUT" : "POST",
-                body: JSON.stringify(data)
-            });
+            await (editingUserId
+                ? UserService.update(editingUserId, data)
+                : UserService.create(data));
 
             setEditMode(form, null);
             showMessage(form, "User saved successfully.");
@@ -102,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             if (editButton) {
-                const user = await Api.request(`/users/${editButton.dataset.editUser}`);
+                const user = await UserService.getById(editButton.dataset.editUser);
 
                 setEditMode(form, user);
                 form.scrollIntoView({ behavior: "smooth" });
@@ -111,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (deleteButton) {
                 if (!confirm("Delete this user together with their registrations and reviews?")) return;
 
-                await Api.request(`/users/${deleteButton.dataset.deleteUser}`, { method: "DELETE" });
+                await UserService.remove(deleteButton.dataset.deleteUser);
 
                 setEditMode(form, null);
                 showMessage(form, "User deleted successfully.");

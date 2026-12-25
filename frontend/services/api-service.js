@@ -1,5 +1,6 @@
-// Shared helpers: login session and AJAX requests to the REST API.
-// Every request from the other scripts goes through Api.request().
+// The only place that sends AJAX requests to the REST API (fetch).
+// Entity services (event-service.js, user-service.js...) call Api.request(),
+// and pages call the services. Pages never call Api.request() directly.
 const Api = {
     baseUrl: "../../backend",
 
@@ -64,40 +65,3 @@ const Api = {
         return data;
     }
 };
-
-// Prevent HTML from the database from being executed on the page (XSS).
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
-}
-
-// "2027-03-01 17:00:00" -> "01.03.2027 17:00"
-function formatDate(value) {
-    if (!value) return "Not available";
-
-    const [date, time = ""] = value.split(" ");
-    const [year, month, day] = date.split("-");
-
-    return `${day}.${month}.${year} ${time.slice(0, 5)}`.trim();
-}
-
-function isPast(value) {
-    return new Date(value.replace(" ", "T")) < new Date();
-}
-
-function showMessage(container, message, type = "success") {
-    let alert = container.querySelector(":scope > .form-message");
-
-    if (!alert) {
-        alert = document.createElement("div");
-        container.prepend(alert);
-    }
-
-    alert.className = `form-message alert alert-${type} mt-3`;
-    alert.textContent = message;
-}
